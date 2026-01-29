@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顧客離反傾向分析ダッシュボード - 南阿佐ヶ谷店</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+    <style>
+        :root {
+            --navy-bg: #001f3f;
+            --navy-card: #002b55;
+            --navy-light: #003366;
+            --gold: #c5a059;
+            --text-white: #ffffff;
+            --text-gray: #b0c4de;
+            --bg-body: #f0f2f5;
+        }
+        body { font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif; background-color: var(--bg-body); margin: 0; color: #333; }
+        
+        /* Header */
+        header { background-color: var(--navy-bg); color: var(--text-white); padding: 20px 40px; border-bottom: 3px solid var(--gold); display: flex; justify-content: space-between; align-items: center; }
+        header h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+        .date-badge { background: var(--gold); color: var(--navy-bg); padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+
+        /* Dashboard Layout */
+        .dashboard-container { padding: 30px; max-width: 1200px; margin: 0 auto; }
+        .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .kpi-card { background: var(--navy-card); color: var(--text-white); padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-top: 4px solid var(--gold); }
+        .kpi-card .label { font-size: 12px; color: var(--text-gray); font-weight: bold; text-transform: uppercase; }
+        .kpi-card .value { font-size: 32px; font-weight: bold; margin: 5px 0; color: var(--gold); }
+        .kpi-card .subtext { font-size: 11px; opacity: 0.8; }
+
+        .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .chart-container { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .chart-container h3 { margin-top: 0; font-size: 16px; border-left: 4px solid var(--navy-bg); padding-left: 10px; margin-bottom: 20px; }
+
+        /* Flowchart */
+        .flow-section { background: white; padding: 30px; border-radius: 8px; margin-bottom: 30px; text-align: center; }
+        .mermaid { margin-top: 20px; }
+
+        /* Analysis Text Area */
+        .analysis-section { background: white; padding: 40px; border-radius: 8px; line-height: 1.8; margin-bottom: 30px; }
+        .analysis-section h2 { color: var(--navy-light); border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 40px; }
+        .analysis-section h3 { color: var(--navy-light); font-size: 18px; margin-top: 25px; }
+        .alert-box { background: #fff9e6; border-left: 5px solid var(--gold); padding: 20px; margin: 20px 0; border-radius: 4px; }
+
+        /* Table Style */
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        th { background-color: var(--navy-bg); color: #ffffff; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        
+        .tag-p { background: #e1f5fe; color: #0288d1; padding: 4px 10px; border-radius: 4px; font-weight: bold; }
+        .tag-s { background: #fff3e0; color: #f57c00; padding: 4px 10px; border-radius: 4px; font-weight: bold; }
+        .tag-ps { background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 4px; font-weight: bold; }
+
+        /* Chart Canvas Size Control */
+        .analysis-chart-box { max-width: 600px; margin: 20px 0; }
+
+        /* Footer */
+        .strategy-footer { background: var(--navy-bg); color: white; padding: 40px; border-radius: 8px; }
+        .strategy-footer h2 { color: var(--gold); margin-top: 0; border: none; }
+        .strategy-item { margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
+        .strategy-item strong { display: block; margin-bottom: 5px; font-size: 17px; color: var(--gold); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>顧客離反傾向分析・戦略ダッシュボード</h1>
+    <div class="date-badge">南阿佐ヶ谷店 | 2025年10月-12月実績</div>
+</header>
+
+<div class="dashboard-container">
+    
+    <div class="grid-kpi">
+        <div class="kpi-card">
+            <div class="label">総離反会員数</div>
+            <div class="value">399</div>
+            <div class="subtext">前四半期比 分析対象</div>
+        </div>
+        <div class="kpi-card">
+            <div class="label">AIアラート捕捉率</div>
+            <div class="value">55.4%</div>
+            <div class="subtext">221名が事前に予測対象</div>
+        </div>
+        <div class="kpi-card">
+            <div class="label">P&Sユーザー平均投資</div>
+            <div class="value">¥70,185</div>
+            <div class="subtext">高単価回遊ユーザーの離脱</div>
+        </div>
+        <div class="kpi-card">
+            <div class="label">平均来店回数</div>
+            <div class="value">2.15</div>
+            <div class="subtext">月平均の来店頻度</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="chart-container">
+            <h3>離反顧客属性別のAIアラート検知状況</h3>
+            <canvas id="alertChart" height="150"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>遊技種別構成比</h3>
+            <canvas id="machinePieChart"></canvas>
+        </div>
+    </div>
+
+    <div class="flow-section">
+        <h3>顧客属性遷移と離反フローの可視化</h3>
+        <div class="mermaid">
+            graph LR
+                A[絆継続会員] -->|54.2% 検知| B(AIアラート作動)
+                A -->|45.8% 漏れ| C{サイレント離反}
+                D[復活会員] -->|再評価失敗| C
+                E[新規/低頻度] -->|定着失敗| C
+                B --> F[対策打込可能]
+                C --> G[離反確定]
+                F --> G
+                style A fill:#e1f5fe,stroke:#01579b
+                style C fill:#ffebee,stroke:#c62828
+                style G fill:#333,stroke:#000,color:#fff
+        </div>
+    </div>
+
+    <div class="analysis-section">
+        <h2>1. 来店パターンの傾向：平均来店頻度と離脱の相関</h2>
+        <p>南阿佐ヶ谷店の離反会員における平均来店回数は2.15回となっています。これは、月に約2回程度の来店リズムがあった顧客がその習慣を失っていることを示しています。高島平店で見られたような極端な平日偏向はありませんが、来店リズムが一定以上に定着していた層が離反している点は共通しており、特に月2回前後の来店があった会員の動向注視が重要です。</p>
+        
+        <div class="analysis-chart-box">
+            <canvas id="visitFreqChart" height="100"></canvas>
+        </div>
+
+        <h2>2. 遊技種別とスタイルの偏り：高単価層（P&S）の損失インパクト</h2>
+        <p>遊技スタイルでは、Sオンリー（スロットのみ）ユーザーが37.8%（151名）、Pオンリー（パチンコのみ）ユーザーが31.3%（125名）となっており、両スタイルが離反の主力です。特筆すべきはP&S両方を回遊するユーザー（18.5%）で、1人あたりの投資額が約7万円と、単独スタイル層（Pオンリー:約2万円、Sオンリー:約3万円）と比較して圧倒的に高くなっています。これら多目的ユーザーの離反は、売上に対して極めて深刻な損失を招いています。</p>
+
+        <div class="analysis-chart-box">
+            <canvas id="playStyleBarChart" height="120"></canvas>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="color:#ffffff;">遊技スタイル</th>
+                    <th style="color:#ffffff;">構成比</th>
+                    <th style="color:#ffffff;">平均投資額</th>
+                    <th style="color:#ffffff;">分析コメント</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="tag-s">Sオンリー</span></td>
+                    <td>37.8%</td>
+                    <td>約31,700円</td>
+                    <td>離反の最大ボリューム。スロットのファン維持が課題。</td>
+                </tr>
+                <tr>
+                    <td><span class="tag-p">Pオンリー</span></td>
+                    <td>31.3%</td>
+                    <td>約20,200円</td>
+                    <td>パチンコ特化層。投資額は安定しているが早期離脱も多い。</td>
+                </tr>
+                <tr>
+                    <td><span class="tag-ps">P&S両方</span></td>
+                    <td>18.5%</td>
+                    <td>約70,200円</td>
+                    <td>最高単価の優良客層。この層の離反防止が売上維持の鍵。</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>3. 離反前属性の推移：継続的な「絆」顧客の流出</h2>
+        <div class="analysis-chart-box">
+            <canvas id="priorAttrChart" height="150"></canvas>
+        </div>
+
+        <h3>① 絆継続・継続会員の流出パターン</h3>
+        <p>離反の3ヶ月前から一貫して「絆継続会員」であった顧客が51名存在します。南阿佐ヶ谷店においても、長年の常連客が予兆なく辞めるリスクは高く、AIアラートが捉えきれない「心の離反」が全離反者の約45%（絆客において）発生しています。</p>
+        <h3>② 継続会員から離反への移行</h3>
+        <p>1ヶ月前に「継続会員」であった層が78名と最も多く、日常的な利用があった層が突如来店を止めている実態があります。また「1ヶ月復活会員」の再離反（25名）も無視できない割合です。</p>
+
+        <h2>4. AIアラートの的中精度と活用の現状</h2>
+        <div class="alert-box">
+            <strong>【重要】AIアラート捕捉率は55.4%に留まる。</strong><br>
+            絆客の検知率は54.2%であり、約半数はアラートが出ないまま離反しています。投資額が高い優良客ほど、行動変化が見える前に離反する傾向が強いため、データ以外の現場フォローが不可欠です。
+        </div>
+    </div>
+
+    <div class="strategy-footer">
+        <h2>次期に向けた重点実施事項</h2>
+        <div class="strategy-item">
+            <strong>1. 高単価「P&S回遊層」の維持・囲い込み</strong>
+            <p>投資額が最大である回遊ユーザーを最重要顧客と位置づけ、特定の機種だけでなく店舗全体のホスピタリティや特典を強化し、他店への流出を防ぎます。</p>
+        </div>
+        <div class="strategy-item">
+            <strong>2. 復活会員への「2ndチャンス」定着支援</strong>
+            <p>1ヶ月復活会員の再離反率が高いため、復活来店直後のフォローを徹底します。「お帰りなさい」といったコミュニケーションや、早期の再来店インセンティブを強化します。</p>
+        </div>
+        <div class="strategy-item">
+            <strong>3. 「絆客」へのサイレント離反対策（現場介入）</strong>
+            <p>AIが検知できない絆客（ロイヤル層）の離反に対し、現場での顔なじみ客への積極的なお声がけや、来店間隔がわずかでも空いた際の早期アクションを仕組み化します。</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 1. Visit Frequency Chart (Bar)
+    new Chart(document.getElementById('visitFreqChart'), {
+        type: 'bar',
+        data: {
+            labels: ['平均来店回数'],
+            datasets: [{
+                label: '来店回数',
+                data: [2.15],
+                backgroundColor: ['#c5a059'],
+                borderRadius: 5
+            }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    // 2. Play Style Bar Chart (Horizontal Bar)
+    new Chart(document.getElementById('playStyleBarChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Sオンリー', 'Pオンリー', 'P&S両方', '素見'],
+            datasets: [{
+                label: '構成比 (%)',
+                data: [37.8, 31.3, 18.5, 12.3],
+                backgroundColor: ['#f57c00', '#0288d1', '#475569', '#e0e0e0'],
+                borderRadius: 5
+            }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    // 3. Prior Attribute Chart (Vertical Bar)
+    new Chart(document.getElementById('priorAttrChart'), {
+        type: 'bar',
+        data: {
+            labels: ['継続会員', '絆継続会員', '1ヶ月復活', '新規会員', '2ヶ月復活'],
+            datasets: [{
+                label: '1ヶ月前の属性（人数）',
+                data: [78, 68, 25, 19, 15],
+                backgroundColor: '#003366',
+                borderRadius: 5
+            }]
+        },
+        options: { plugins: { legend: { display: false } } }
+    });
+
+    // Existing Charts
+    new Chart(document.getElementById('machinePieChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['20Sメイン', '4Pメイン', '1Pメイン', '素見', '変則'],
+            datasets: [{
+                data: [203, 81, 58, 45, 12],
+                backgroundColor: ['#003366', '#c5a059', '#b0c4de', '#e0e0e0', '#475569']
+            }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('alertChart'), {
+        type: 'bar',
+        data: {
+            labels: ['継続', '絆継続', '離脱復活', '1ヶ月復活', '2ヶ月復活', '新規'],
+            datasets: [
+                { label: 'AI検知あり', data: [85, 39, 40, 31, 12, 11], backgroundColor: '#003366' },
+                { label: 'AI検知なし', data: [67, 33, 21, 23, 11, 16], backgroundColor: '#e0e0e0' }
+            ]
+        },
+        options: { scales: { y: { stacked: true }, x: { stacked: true } } }
+    });
+</script>
+
+</body>
+</html>
